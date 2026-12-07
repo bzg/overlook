@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bastien Guerry <bzg@gnu.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+*.elc
+overlook-autoloads.el
+overlook-pkg.el

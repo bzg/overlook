@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: 2026 Bastien Guerry <bzg@gnu.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+#+title: overlook.el --- Points of view for Gnus, Org and more
+
+Named categories, active by time of day (=overlook-categories=, e.g.
+"work" on weekdays from 9 to 18), decide what Emacs should overlook.
+
+| =M-x overlook=        | follow the clock; clear if already followed |
+| =M-x overlook-choose= | force a category                            |
+| =M-x overlook-cycle=  | cycle through the categories, then none     |
+| =M-x overlook-clear=  | show everything                             |
+
+Backends:
+
+- *Gnus* (=overlook-gnus-filters=): unsubscribes groups, restoring their
+  levels on clear, switch or exit.
+- *Org agenda* (=overlook-org-agenda-filters=): a non-destructive skip
+  function in =org-agenda-skip-function-global=.
+
+To add a backend, hook into =overlook-apply-functions= or read
+=overlook-current-name=.
+
+** Installation
+
+It should work on Emacs 28 and later. Starting from Emacs 30:
+
+#+begin_src emacs-lisp
+(use-package overlook
+  :init
+  (unless (package-installed-p 'overlook)
+    (package-vc-install
+     '(overlook :url "https://codeberg.org/bzg/overlook")))
+  :config
+  (overlook-setup))   ; or overlook-gnus-setup / overlook-org-agenda-setup
+#+end_src
+
+You can also clone the repository and replace the =:init ...= part with
+=:load-path=.
+
+** Configuration
+
+#+begin_src emacs-lisp
+;; "work" on weekdays from 9 to 12 and from 14 to 18 (0 is Sunday),
+;; "leisure" the rest of the time: the first matching category wins.
+(setq overlook-categories
+      '(("work" (((1 2 3 4 5) 9 12) ((1 2 3 4 5) 14 18)))
+        ("leisure" t)))
+
+;; Gnus: at work, show only the work inboxes; otherwise, hide them.
+(let ((work '("nnimap+localhost:work/INBOX"
+              "nnimap+localhost:work/support/INBOX")))
+  (setq overlook-gnus-filters
+        `(("work" only ,work)
+          ("leisure" except ,work))))
+
+;; Org agenda: show only the entries under these headings...
+(setq overlook-org-agenda-filters
+      '(("work" only ((header "Projects" "Meetings")))
+        ("leisure" only ((header "Garden" "Admin")))))
+
+;; ... and always those under "Appointments".
+;; On top of `header', matchers can also be `category' or `tag':
+(setq overlook-org-agenda-sticky '((header "Appointments")))
+#+end_src
+
+** License
+
+Copyright © 2026 Bastien Guerry.
+
+You can redistribute =overlook.el= and/or modify it under the terms of
+the GNU General Public License, either version 3 of the License, or
+(at your option) any later version.
